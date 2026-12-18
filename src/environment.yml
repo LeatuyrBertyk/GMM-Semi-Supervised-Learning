@@ -1,8 +1,8 @@
-name: cs229
+name: gmm-semi-supervised-learning
 channels:
   - defaults
 dependencies:
-  - matplotlib=2.2.2
-  - numpy=1.15.0
-  - pip=10.0.1
-  - python=3.6.6
+  - matplotlib
+  - numpy
+  - pip
+  - python=3.11
