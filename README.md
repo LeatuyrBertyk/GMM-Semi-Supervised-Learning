@@ -1,5 +1,10 @@
 # GMM-Semi-Supervised
 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-vectorized-013243?logo=numpy&logoColor=white)](https://numpy.org/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-visualization-11557C?logo=matplotlib&logoColor=white)](https://matplotlib.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Mathematical foundations, Python code implementation of Expectation Maximization (EM) algorithm in Gaussian Mixture Models (GMM), and comparison with other approaches, includes supervised and unsupervised approach (consists of $k$-means and GMM).
  
 ---
@@ -69,3 +74,9 @@ Semi-supervised EM takes much less iterations to converge than unsupervised EM. 
 Semi-supervised EM are more stable than unsupervised EM. The assignments by unsupervised EM are random with different random initializations. But the assignments by semi-supervised EM are the same.
 
 The overall quality of assignments by semi-supervised EM are higher than unsupervised EM. In the pictures of semi-supervised EM, there are three nearly the same low-variance Gaussian distributions, and a high-variance Gaussian distribution. Meanwhile, in the pictures o unsupervised Em, there are four Gaussian distributions which variances are different.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
