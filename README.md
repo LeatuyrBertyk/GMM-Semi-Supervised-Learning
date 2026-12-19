@@ -104,7 +104,7 @@ pip install -r requirements.txt  # or `pip install -e ".[dev]"` for development
 
 </details>
 
-## Dataset information
+## Dataset details
 
 Use the command below to check the number of labeled and unlabeled examples in the dataset:
 
@@ -120,7 +120,7 @@ The output:
 | **Labeled** | 20 |
 | **Unlabeled** | 980 |
 
-This result means that only $2\%$ of the dataset (20 samples) is labeled, while the vast majority - $98\%$ (980 samples) - remains unlabeled.
+This result means that only 2% of the dataset (20 samples) is labeled, while the vast majority - 98% (980 samples) - remains unlabeled.
 
 ## Usage
 
