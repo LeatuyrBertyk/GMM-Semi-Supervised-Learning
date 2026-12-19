@@ -104,6 +104,23 @@ pip install -r requirements.txt  # or `pip install -e ".[dev]"` for development
 
 </details>
 
+## Dataset information
+
+Use the command below to check the number of labeled and unlabeled examples in the dataset:
+
+```bash
+python data/info.py
+```
+
+The output:
+
+|:---:|:---:|
+| **Total** | 1000 |
+| **Labeled** | 20 |
+| **Unlabeled** | 980 |
+
+This can be seen that the number of labeled examples is much smaller than the number of unlabeled ones.
+
 ## Usage
 
 Run the experiment with default settings:
