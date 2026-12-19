@@ -13,8 +13,8 @@
 
 - [Motivation](#motivation)
 - [Method](#method)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
 - [Usage](#usage)
 - [Results](#results)
 - [Testing](#testing)
