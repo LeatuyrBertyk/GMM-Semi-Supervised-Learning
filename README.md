@@ -1,82 +1,180 @@
-# GMM-Semi-Supervised
+<div align="center">
 
+# Semi-Supervised Learning with Gaussian Mixture Models
+
+**Expectation-Maximization for GMMs, derived from first principles and implemented from scratch in NumPy**
+
+[![CI](https://github.com/LeatuyrBertyk/GMM-Semi-Supervised-Learning/actions/workflows/ci.yml/badge.svg)](https://github.com/LeatuyrBertyk/GMM-Semi-Supervised-Learning/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![NumPy](https://img.shields.io/badge/NumPy-vectorized-013243?logo=numpy&logoColor=white)](https://numpy.org/)
-[![Matplotlib](https://img.shields.io/badge/Matplotlib-visualization-11557C?logo=matplotlib&logoColor=white)](https://matplotlib.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-from%20scratch-013243?logo=numpy&logoColor=white)](https://numpy.org/)
+[![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Mathematical foundations, Python code implementation of Expectation Maximization (EM) algorithm in Gaussian Mixture Models (GMM), and comparison with other approaches, includes supervised and unsupervised approach (consists of $k$-means and GMM).
- 
+</div>
+
 ---
 
-## Real-world problem
+## Table of Contents
 
-In the real world, data is very rare and image labelling is a hard work, especially in health-care related fields. It turns out to semi-supervised learning definition. When we only have a small labelled dataset while almost examples are latent or hidden, will we design a model with purely supervised learning on a small labeled dataset or other naive unsupervised approach? The answer is no, and this project will demonstrate the strength of GMMs in semi-supervised learning, by using EM algorithm as the backbone. Then I will show the benchmarks for the explicit comparisons.
+- [Motivation](#motivation)
+- [Method](#method)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Usage](#usage)
+- [Results](#results)
+- [Testing](#testing)
+- [License](#license)
 
-## Mathematical foundations of EM algorithm in GMM
+## Motivation
 
-See [docs/main.md](docs/main.md) for raw Markdown code and [docs/main.pdf](docs/main.pdf) for PDF preview.
+In many real-world domains, healthcare in particular, raw data is abundant but **labels are scarce and expensive** to obtain. Training a purely supervised model on a handful of labeled examples overfits, while a purely unsupervised model ignores the valuable information those labels carry.
 
-> **Note:** to understand deeply about the mathematical concepts, you should prepare some fundamental knowledge about Linear algebra, Multi-variable calculus, Probability and Statistics.
+This project shows how **semi-supervised EM** bridges the two: a Gaussian Mixture Model is fitted on *all* data, with a small labeled subset anchoring the mixture components. On the provided dataset (980 unlabeled + 20 labeled points), it converges faster, is insensitive to random initialization, and produces more meaningful clusters than its unsupervised counterpart.
 
-## Explicit Python implementation
+## Method
 
-See [src/](src/) for details.
+Given $m$ unlabeled examples $\{x^{(i)}\}$ and $\tilde{m}$ labeled examples $\{(\tilde{x}^{(i)}, \tilde{z}^{(i)})\}$, we maximize the weighted objective
 
-## Run
+$$
+\ell_{\text{semi-sup}}(\theta) = \underbrace{\sum_{i=1}^{m} \log \sum_{z^{(i)}} p(x^{(i)}, z^{(i)}; \theta)}_{\ell_{\text{unsup}}(\theta)} + \alpha \underbrace{\sum_{i=1}^{\tilde{m}} \log p(\tilde{x}^{(i)}, \tilde{z}^{(i)}; \theta)}_{\ell_{\text{sup}}(\theta)},
+$$
 
-1. Create Conda environment and install required dependencies:
-  
-   ```bash
-   conda env create -f environment.yml -n <your_env_name>
-   ```
+where $\alpha > 0$ controls the weight of the labeled data.
 
-2. Activate environment:
+- **E-step:** compute the responsibilities $w_j^{(i)} = p(z^{(i)} = j \mid x^{(i)}; \theta)$ for the unlabeled examples.
+- **M-step:** update $\phi$, $\mu$ and $\Sigma$ in closed form, treating each labeled example as a hard assignment with weight $\alpha$.
 
-   ```bash
-   conda activate <your_env_name>
-   ```
+The full derivation, including the proof of monotonic convergence and the closed-form M-step updates, is available in the technical note [*Semi-Supervised Expectation-Maximization for Gaussian Mixture Models*](docs/semi-supervised-em-gmm.pdf) ([Markdown source](docs/semi-supervised-em-gmm.md)). To rebuild the PDF:
 
-3. Run Python source code:
+```bash
+pandoc docs/semi-supervised-em-gmm.md -o docs/semi-supervised-em-gmm.pdf --pdf-engine=xelatex
+```
 
-   ```bash
-   python src/main.py
-   ```
+> [!NOTE]
+> The derivation assumes familiarity with linear algebra, multivariable calculus, and probability & statistics.
 
-   The results will be shown directly on your terminal, and the generated images will be placed in `src/output/`.
+## Project Structure
 
-4. De-activate environment:
+```text
+GMM-Semi-Supervised-Learning/
+├── data/                    # 2D datasets (label -1 = unlabeled)
+│   ├── ds4_train.csv
+│   ├── ds4_valid.csv
+│   └── ds4_test.csv
+├── docs/                    # Technical note: derivation & proofs (Markdown + PDF)
+├── results/                 # Generated figures
+├── src/
+│   ├── gmm_ssl/             # Core library
+│   │   ├── data.py          #   dataset loading & splitting
+│   │   ├── em.py            #   unsupervised and semi-supervised EM
+│   │   └── plotting.py      #   visualization
+│   └── main.py              # Experiment entry point (CLI)
+├── tests/                   # Unit tests (pytest)
+├── environment.yml          # Conda environment
+├── requirements.txt         # pip requirements
+└── pyproject.toml           # Package metadata & tool configuration
+```
 
-   ```bash
-   conda deactivate
-   ```
+## Getting Started
 
-> **Note:** Substitute `<your_env_name>` with the name you want, bur it should be meaning, i.e., `ml-env`.
+Clone the repository:
+
+```bash
+git clone https://github.com/LeatuyrBertyk/GMM-Semi-Supervised-Learning.git
+cd GMM-Semi-Supervised-Learning
+```
+
+Then set up an environment with **one** of the following:
+
+<details open>
+<summary><b>Conda</b></summary>
+
+```bash
+conda env create -f environment.yml
+conda activate gmm-semi-supervised-learning
+```
+
+</details>
+
+<details>
+<summary><b>pip / venv</b></summary>
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt  # or `pip install -e ".[dev]"` for development
+```
+
+</details>
+
+## Usage
+
+Run the experiment with default settings:
+
+```bash
+python src/main.py
+```
+
+This runs both algorithms over several random initializations, prints a summary table, and saves the figures to `results/`. All options:
+
+| Option         | Default                | Description                                    |
+| -------------- | ---------------------- | ---------------------------------------------- |
+| `--data`       | `data/ds4_train.csv`   | Training CSV file                              |
+| `--output-dir` | `results/`             | Where figures are saved                        |
+| `--trials`     | `3`                    | Number of random initializations               |
+| `--seed`       | `36`                   | Random seed                                    |
+| `--alpha`      | `20.0`                 | Weight of labeled examples                     |
+| `--eps`        | `1e-3`                 | Convergence threshold on the objective         |
+| `--max-iter`   | `1000`                 | Maximum number of EM iterations                |
+
+The core library can also be used directly:
+
+```python
+import numpy as np
+from gmm_ssl import init_params, run_semi_supervised_em
+
+phi, mu, sigma = init_params(x_unlabeled, k=4, rng=np.random.default_rng(0))
+result = run_semi_supervised_em(x_unlabeled, x_labeled, z_labeled, phi, mu, sigma, alpha=20.0)
+print(result.labels, result.n_iter)
+```
 
 ## Results
 
-![](src/output/p04_pred_0.png)
+Output of `python src/main.py`:
 
-![](src/output/p04_pred_1.png)
+| Method          | Trial | Iterations | Final objective |
+| --------------- | :---: | :--------: | --------------: |
+| Unsupervised    |   0   |    101     |        −1801.76 |
+| Semi-supervised |   0   |     22     |        −2344.61 |
+| Unsupervised    |   1   |    109     |        −1801.74 |
+| Semi-supervised |   1   |     23     |        −2344.61 |
+| Unsupervised    |   2   |     94     |        −1801.74 |
+| Semi-supervised |   2   |     24     |        −2344.61 |
 
-![](src/output/p04_pred_2.png)
+> The two objectives are not directly comparable: the semi-supervised one includes the extra term $\alpha\,\ell_{\text{sup}}$.
 
-![](src/output/p04_pred_ss_0.png)
+| Trial | Unsupervised EM | Semi-supervised EM |
+| :---: | :---: | :---: |
+| 0 | ![Unsupervised, trial 0](results/unsupervised_0.png) | ![Semi-supervised, trial 0](results/semi_supervised_0.png) |
+| 1 | ![Unsupervised, trial 1](results/unsupervised_1.png) | ![Semi-supervised, trial 1](results/semi_supervised_1.png) |
+| 2 | ![Unsupervised, trial 2](results/unsupervised_2.png) | ![Semi-supervised, trial 2](results/semi_supervised_2.png) |
 
-![](src/output/p04_pred_ss_1.png)
+### Key observations
 
-![](src/output/p04_pred_ss_2.png)
+1. **Faster convergence.** Semi-supervised EM converges in roughly 4–5× fewer iterations (≈ 23 vs. ≈ 100).
+2. **Stability.** Unsupervised EM ends up with different cluster assignments depending on the random initialization. Semi-supervised EM reaches the same solution every time, because the labeled examples anchor each component.
+3. **Better clusters.** Semi-supervised EM recovers the true structure of the data: three compact, low-variance Gaussians plus one broad, high-variance Gaussian. Unsupervised EM splits the data into four Gaussians of varying spread that do not match this structure.
 
-## Comments and Remarks
+## Testing
 
-Semi-supervised EM takes much less iterations to converge than unsupervised EM. Nearly $50$ iterations for semi-supervised EM and more than $1000$ for unsupervised EM.
+```bash
+pip install -e ".[dev]"
+pytest          # unit tests
+ruff check .    # linting
+```
 
-Semi-supervised EM are more stable than unsupervised EM. The assignments by unsupervised EM are random with different random initializations. But the assignments by semi-supervised EM are the same.
-
-The overall quality of assignments by semi-supervised EM are higher than unsupervised EM. In the pictures of semi-supervised EM, there are three nearly the same low-variance Gaussian distributions, and a high-variance Gaussian distribution. Meanwhile, in the pictures o unsupervised Em, there are four Gaussian distributions which variances are different.
-
----
+The tests check the Gaussian log-density against its closed form, that the EM objective never decreases, and that semi-supervised EM recovers ground-truth labels on synthetic data. They run automatically on every push via [GitHub Actions](.github/workflows/ci.yml).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE). © 2026 Gia-Loc Phan.
