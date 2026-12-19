@@ -2,17 +2,15 @@
 
 Implements both the classical (unsupervised) EM algorithm and its
 semi-supervised extension, in which a small set of labeled examples is
-weighted by a hyperparameter ``alpha`` in the objective
+weighted by a hyperparameter `alpha` in the objective
 
     l_semi-sup(theta) = l_unsup(theta) + alpha * l_sup(theta).
 
-See ``docs/semi-supervised-em-gmm.pdf`` for the full derivation.
+See `docs/semi-supervised-em-gmm.pdf` for the full derivation.
 """
 
 from __future__ import annotations
-
 from dataclasses import dataclass
-
 import numpy as np
 
 
@@ -21,11 +19,11 @@ class EMResult:
     """Output of an EM run.
 
     Attributes:
-        w: Posterior responsibilities of shape ``(m, k)``; ``w[i, j]`` is the
-            probability that example ``i`` belongs to Gaussian ``j``.
-        phi: Mixture weights of shape ``(k,)``.
-        mu: Means of shape ``(k, n)``.
-        sigma: Covariances of shape ``(k, n, n)``.
+        w: Posterior responsibilities of shape `(m, k)`; `w[i, j]` is the
+            probability that example `i` belongs to Gaussian `j`.
+        phi: Mixture weights of shape `(k,)`.
+        mu: Means of shape `(k, n)`.
+        sigma: Covariances of shape `(k, n, n)`.
         n_iter: Number of iterations performed.
         log_likelihoods: Objective value after each iteration.
     """
@@ -39,15 +37,13 @@ class EMResult:
 
     @property
     def labels(self) -> np.ndarray:
-        """Hard cluster assignments of shape ``(m,)``."""
+        """Hard cluster assignments of shape `(m,)`."""
         return np.argmax(self.w, axis=1)
 
 
-# --------------------------------------------------------------------------- #
-# Helpers
-# --------------------------------------------------------------------------- #
+##### Helpers
 def gaussian_log_pdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> np.ndarray:
-    """Log-density of a multivariate normal evaluated at each row of ``x``."""
+    """Log-density of a multivariate normal evaluated at each row of `x`."""
     n = x.shape[1]
     diff = x - mu
     _, logdet = np.linalg.slogdet(sigma)
@@ -56,7 +52,7 @@ def gaussian_log_pdf(x: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> np.nda
 
 
 def _log_joint(x: np.ndarray, phi: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> np.ndarray:
-    """Return ``log p(x, z=j)`` for every example and component, shape ``(m, k)``."""
+    """Return ``log p(x, z=j)`` for every example and component, shape `(m, k)`."""
     return np.stack(
         [np.log(phi[j]) + gaussian_log_pdf(x, mu[j], sigma[j]) for j in range(len(phi))],
         axis=1,
@@ -69,7 +65,7 @@ def _logsumexp(a: np.ndarray) -> np.ndarray:
 
 
 def _e_step(x, phi, mu, sigma) -> tuple[np.ndarray, float]:
-    """Compute responsibilities and the marginal log-likelihood of ``x``."""
+    """Compute responsibilities and the marginal log-likelihood of `x`."""
     log_p = _log_joint(x, phi, mu, sigma)
     log_norm = _logsumexp(log_p)
     w = np.exp(log_p - log_norm[:, None])
@@ -77,12 +73,12 @@ def _e_step(x, phi, mu, sigma) -> tuple[np.ndarray, float]:
 
 
 def log_likelihood(x: np.ndarray, phi: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> float:
-    """Marginal log-likelihood ``sum_i log sum_z p(x_i, z)``."""
+    """Marginal log-likelihood `sum_i log sum_z p(x_i, z)`."""
     return float(np.sum(_logsumexp(_log_joint(x, phi, mu, sigma))))
 
 
 def _supervised_log_likelihood(x_tilde, z_tilde, phi, mu, sigma) -> float:
-    """Full log-likelihood ``sum_i log p(x_tilde_i, z_tilde_i)``."""
+    """Full log-likelihood `sum_i log p(x_tilde_i, z_tilde_i)`."""
     log_p = _log_joint(x_tilde, phi, mu, sigma)
     return float(np.sum(log_p[np.arange(len(z_tilde)), z_tilde]))
 
@@ -97,7 +93,7 @@ def init_params(
     Mixture weights are uniform.
 
     Returns:
-        phi ``(k,)``, mu ``(k, n)``, sigma ``(k, n, n)``.
+        phi `(k,)`, mu `(k, n)`, sigma `(k, n, n)`.
     """
     rng = np.random.default_rng() if rng is None else rng
     groups = np.array_split(rng.permutation(x.shape[0]), k)
@@ -107,9 +103,7 @@ def init_params(
     return phi, mu, sigma
 
 
-# --------------------------------------------------------------------------- #
-# EM algorithms
-# --------------------------------------------------------------------------- #
+##### EM algorithms
 def run_em(
     x: np.ndarray,
     phi: np.ndarray,
@@ -120,8 +114,8 @@ def run_em(
 ) -> EMResult:
     """Unsupervised EM for a GMM.
 
-    Iterates until the absolute change in log-likelihood is below ``eps``
-    or ``max_iter`` iterations have been performed.
+    Iterates until the absolute change in log-likelihood is below `eps`
+    or `max_iter` iterations have been performed.
     """
     phi, mu, sigma = phi.copy(), mu.copy(), sigma.copy()
     k = len(phi)
@@ -165,9 +159,9 @@ def run_semi_supervised_em(
     """Semi-supervised EM for a GMM.
 
     Args:
-        x: Unlabeled examples, shape ``(m, n)``.
-        x_tilde: Labeled examples, shape ``(m_tilde, n)``.
-        z_tilde: Integer labels in ``[0, k)``, shape ``(m_tilde,)``.
+        x: Unlabeled examples, shape `(m, n)`.
+        x_tilde: Labeled examples, shape `(m_tilde, n)`.
+        z_tilde: Integer labels in `[0, k)`, shape `(m_tilde,)`.
         phi, mu, sigma: Initial parameters (see :func:`init_params`).
         alpha: Weight of the labeled examples in the objective.
         eps: Convergence threshold on the change of the objective.

@@ -1,9 +1,7 @@
 """Visualisation helpers."""
 
 from __future__ import annotations
-
 from pathlib import Path
-
 import matplotlib
 
 matplotlib.use("Agg")  # headless backend: figures are only saved to disk
