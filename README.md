@@ -114,12 +114,13 @@ python data/info.py
 
 The output:
 
-|:---:|:---:|
+| **Type of examples** | **Quantity** |
+|:---|:---:|
 | **Total** | 1000 |
 | **Labeled** | 20 |
 | **Unlabeled** | 980 |
 
-This can be seen that the number of labeled examples is much smaller than the number of unlabeled ones.
+This result means that only $2\%$ of the dataset (20 samples) is labeled, while the vast majority - $98\%$ (980 samples) - remains unlabeled.
 
 ## Usage
 
