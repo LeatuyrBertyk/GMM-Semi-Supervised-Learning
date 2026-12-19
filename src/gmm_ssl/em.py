@@ -10,7 +10,9 @@ See `docs/semi-supervised-em-gmm.pdf` for the full derivation.
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass
+
 import numpy as np
 
 
