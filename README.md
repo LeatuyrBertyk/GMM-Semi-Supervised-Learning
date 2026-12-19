@@ -1,16 +1,11 @@
-<div align="center">
-
 # Semi-Supervised Learning with Gaussian Mixture Models
 
-**Expectation-Maximization for GMMs, derived from first principles and implemented from scratch in NumPy**
+> Expectation-Maximization for GMMs, derived from first principles and implemented from scratch in NumPy
 
-[![CI](https://github.com/LeatuyrBertyk/GMM-Semi-Supervised-Learning/actions/workflows/ci.yml/badge.svg)](https://github.com/LeatuyrBertyk/GMM-Semi-Supervised-Learning/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![NumPy](https://img.shields.io/badge/NumPy-from%20scratch-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 [![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-</div>
 
 ---
 
@@ -27,9 +22,9 @@
 
 ## Motivation
 
-In many real-world domains, healthcare in particular, raw data is abundant but **labels are scarce and expensive** to obtain. Training a purely supervised model on a handful of labeled examples overfits, while a purely unsupervised model ignores the valuable information those labels carry.
+In many real-world domains, particularly, healthcare, raw data is abundant but labels are really expensive to obtain. Training a purely supervised model on a handful of labeled examples is easi to become overfitted, while a purely unsupervised model ignores the valuable information those labels carry.
 
-This project shows how **semi-supervised EM** bridges the two: a Gaussian Mixture Model is fitted on *all* data, with a small labeled subset anchoring the mixture components. On the provided dataset (980 unlabeled + 20 labeled points), it converges faster, is insensitive to random initialization, and produces more meaningful clusters than its unsupervised counterpart.
+This project shows how semi-supervised bridges those gaps, including a Gaussian Mixture Model is fitted on all data, with a small labeled subset anchoring the mixture components. On the provided dataset (980 unlabeled + 20 labeled points), it converges faster, is insensitive to random initialization, and produces more meaningful clusters than its unsupervised counterpart.
 
 ## Method
 
@@ -41,19 +36,21 @@ $$
 
 where $\alpha > 0$ controls the weight of the labeled data.
 
+In the Expectation-Maximization (EM) algorithm:
+
 - **E-step:** compute the responsibilities $w_j^{(i)} = p(z^{(i)} = j \mid x^{(i)}; \theta)$ for the unlabeled examples.
 - **M-step:** update $\phi$, $\mu$ and $\Sigma$ in closed form, treating each labeled example as a hard assignment with weight $\alpha$.
 
-The full derivation, including the proof of monotonic convergence and the closed-form M-step updates, is available in the technical note [*Semi-Supervised Expectation-Maximization for Gaussian Mixture Models*](docs/semi-supervised-em-gmm.pdf) ([Markdown source](docs/semi-supervised-em-gmm.md)). To rebuild the PDF:
+The full derivation, including the proof of monotonic convergence and the closed-form M-step updates, is available in the technical note [Semi-Supervised Expectation-Maximization for Gaussian Mixture Models](docs/semi-supervised-em-gmm.pdf) ([Markdown source](docs/semi-supervised-em-gmm.md)). To rebuild the PDF:
 
 ```bash
 pandoc docs/semi-supervised-em-gmm.md -o docs/semi-supervised-em-gmm.pdf --pdf-engine=xelatex
 ```
 
 > [!NOTE]
-> The derivation assumes familiarity with linear algebra, multivariable calculus, and probability & statistics.
+> The derivation assumes familiarity with Linear algebra, Multivariable calculus, and Probability & Statistics.
 
-## Project Structure
+## Project structure
 
 ```text
 GMM-Semi-Supervised-Learning/
@@ -75,7 +72,7 @@ GMM-Semi-Supervised-Learning/
 └── pyproject.toml           # Package metadata & tool configuration
 ```
 
-## Getting Started
+## Getting started
 
 Clone the repository:
 
@@ -161,7 +158,7 @@ Output of `python src/main.py`:
 
 ### Key observations
 
-1. **Faster convergence.** Semi-supervised EM converges in roughly 4–5× fewer iterations (≈ 23 vs. ≈ 100).
+1. **Faster convergence.** Semi-supervised EM converges in roughly 4-5 times fewer iterations (approximate 23 vs. approximate 100).
 2. **Stability.** Unsupervised EM ends up with different cluster assignments depending on the random initialization. Semi-supervised EM reaches the same solution every time, because the labeled examples anchor each component.
 3. **Better clusters.** Semi-supervised EM recovers the true structure of the data: three compact, low-variance Gaussians plus one broad, high-variance Gaussian. Unsupervised EM splits the data into four Gaussians of varying spread that do not match this structure.
 
@@ -177,4 +174,4 @@ The tests check the Gaussian log-density against its closed form, that the EM ob
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). © 2026 Gia-Loc Phan.
+This project is licensed under the [MIT License](LICENSE).
