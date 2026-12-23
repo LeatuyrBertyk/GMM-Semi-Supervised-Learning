@@ -67,8 +67,6 @@ GMM-Semi-Supervised-Learning/
 │   │   └── plotting.py      #   visualization
 │   └── main.py              # Experiment entry point (CLI)
 ├── tests/                   # Unit tests (pytest)
-├── environment.yml          # Conda environment
-├── requirements.txt         # pip requirements
 └── pyproject.toml           # Package metadata & tool configuration
 ```
 
@@ -81,25 +79,39 @@ git clone https://github.com/LeatuyrBertyk/GMM-Semi-Supervised-Learning.git
 cd GMM-Semi-Supervised-Learning
 ```
 
-Then set up an environment with **one** of the following:
+All packaging metadata and dependencies are managed solely in [`pyproject.toml`](pyproject.toml). Core modules require **Python 3.10+** (`numpy` and `matplotlib`).
+
+Set up a local environment with **one** of the following:
 
 <details open>
-<summary><b>Conda</b></summary>
+<summary><b>pip / venv (Recommended)</b></summary>
 
 ```bash
-conda env create -f environment.yml
-conda activate gmm-semi-supervised-learning
+python -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"           # Use `pip install -e .` for runtime only
 ```
 
 </details>
 
 <details>
-<summary><b>pip / venv</b></summary>
+<summary><b>uv</b></summary>
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt  # or `pip install -e ".[dev]"` for development
+uv venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+uv pip install -e ".[dev]"
+```
+
+</details>
+
+<details>
+<summary><b>Conda</b></summary>
+
+```bash
+conda create -n gmm-semi-supervised-learning python=3.11 -y
+conda activate gmm-semi-supervised-learning
+pip install -e ".[dev]"
 ```
 
 </details>
